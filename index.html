@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grade 7 Weather Science Assessment</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js for Analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- MathJax for Formulas -->
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        /* --- ACADEMIC THEME CONFIGURATION --- */
+        :root {
+            --primary-blue: #1e3a8a; /* Deep Sky Blue */
+            --glass-bg: rgba(255, 255, 255, 0.92);
+            --glass-border: rgba(255, 255, 255, 0.4);
+            --font-main: 'Times New Roman', Times, serif;
+        }
+
+        body {
+            font-family: var(--font-main);
+            /* Vivid Atmospheric Gradient Background */
+            background: linear-gradient(135deg, #0f172a 0%, #1e40af 50%, #60a5fa 100%);
+            color: #1a202c;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        /* Glassmorphism Card Style */
+        .glass-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 1000px;
+            overflow: hidden;
+            position: relative;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        /* Typography Overrides for 'Vivid' Look */
+        h1, h2, h3, h4 {
+            font-family: var(--font-main);
+            color: var(--primary-blue);
+            letter-spacing: -0.02em;
+        }
+
+        .academic-header {
+            border-bottom: 2px solid #e2e8f0;
+            background: rgba(248, 250, 252, 0.8);
+        }
+
+        /* Inputs */
+        .academic-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-family: var(--font-main);
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            background: #fff;
+        }
+        .academic-input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        /* Buttons */
+        .btn {
+            font-family: var(--font-main);
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .btn:hover { transform: translateY(-2px); }
+        .btn-primary {
+            background: linear-gradient(to right, #1e3a8a, #2563eb);
+            color: white;
+            box-shadow: 0 4px 15px rgba(37, 99, 235, 0.3);
+        }
+
+        /* Timer Bars */
+        .timer-track {
+            height: 6px;
+            background: #e2e8f0;
+            width: 100%;
+        }
+        .timer-fill {
+            height: 100%;
+            background: #059669;
+            transition: width 1s linear;
+        }
+        .timer-critical { background: #dc2626; }
+
+        /* Khan Academy Hint Box */
+        .hint-box {
+            border-left: 4px solid #f59e0b;
+            background: #fffbeb;
+            display: none;
+            animation: slideDown 0.3s ease-out;
+        }
+
+        /* Reference Visuals (CSS Generated) */
+        .cloud-shape {
+            width: 60px; height: 20px; background: #e2e8f0; border-radius: 20px;
+            position: relative; display: inline-block; margin: 10px;
+        }
+        .cloud-shape::after {
+            content: ''; position: absolute; top: -15px; left: 10px;
+            width: 25px; height: 25px; background: #e2e8f0; border-radius: 50%;
+        }
+        .cloud-shape::before {
+            content: ''; position: absolute; top: -25px; left: 25px;
+            width: 35px; height: 35px; background: #e2e8f0; border-radius: 50%;
+        }
+
+        /* Animations */
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideDown { from { opacity: 0; height: 0; } to { opacity: 1; height: auto; } }
+
+        /* Table Styling */
+        .data-table {
+            width: 100%; border-collapse: collapse; font-size: 0.95rem; margin: 15px 0;
+        }
+        .data-table th { background: #eff6ff; color: #1e3a8a; padding: 10px; border: 1px solid #cbd5e1; text-align: left; }
+        .data-table td { padding: 10px; border: 1px solid #cbd5e1; }
+
+        /* Print Hiding */
+        @media print { .no-print { display: none; } }
+    </style>
+</head>
+<body>
+
+    <!-- SCREEN 1: REGISTRATION -->
+    <div id="screen-start" class="glass-panel p-8 md:p-12 text-center">
+        <div class="mb-6">
+            <i class="fas fa-cloud-sun-rain text-6xl text-blue-600 mb-4"></i>
+            <h1 class="text-4xl font-bold mb-2">Weather Science Assessment</h1>
+            <p class="text-xl text-gray-600">Grade 7 Bilingual Program</p>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 text-left max-w-4xl mx-auto">
+            <div class="bg-white/50 p-6 rounded-xl border border-blue-100">
+                <h3 class="text-lg font-bold mb-4 border-b pb-2"><i class="fas fa-info-circle mr-2"></i>Exam Protocols</h3>
+                <ul class="space-y-2 text-sm">
+                    <li><i class="fas fa-clock text-blue-500 w-6"></i> Total Time: <strong>30 Minutes</strong></li>
+                    <li><i class="fas fa-forward text-blue-500 w-6"></i> <strong>No Return Policy</strong> (Forward Only)</li>
+                    <li><i class="fas fa-stopwatch text-blue-500 w-6"></i> Individual Question Timers apply</li>
+                    <li><i class="fas fa-language text-green-500 w-6"></i> Thai Vocabulary Support Included</li>
+                </ul>
+            </div>
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="block font-bold mb-1">Student Name (ชื่อนักเรียน)</label>
+                    <input type="text" id="studentName" class="academic-input" placeholder="Enter Full Name" required>
+                </div>
+                <div>
+                    <label class="block font-bold mb-1">Student Number (เลขที่)</label>
+                    <input type="number" id="studentID" class="academic-input" placeholder="e.g. 15" required>
+                </div>
+                <button onclick="startExam()" class="btn btn-primary w-full py-4 rounded-lg shadow-lg text-lg mt-4">
+                    Start Assessment
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCREEN 2: EXAM INTERFACE -->
+    <div id="screen-exam" class="glass-panel hidden flex flex-col h-[90vh]">
+        <!-- Header: Timers & Progress -->
+        <div class="academic-header p-4 flex justify-between items-center bg-white z-10">
+            <div class="flex items-center gap-4">
+                <div class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm font-bold">
+                    Q <span id="q-current">1</span> / <span id="q-total">35</span>
+                </div>
+                <!-- Global Timer -->
+                <div class="flex flex-col">
+                    <span class="text-xs text-gray-500 uppercase tracking-wider">Total Time</span>
+                    <span id="global-timer" class="text-xl font-bold text-gray-800 font-mono">30:00</span>
+                </div>
+            </div>
+            
+            <!-- Reference Data Button -->
+            <button onclick="toggleReference()" class="text-blue-600 hover:underline text-sm font-bold">
+                <i class="fas fa-table mr-1"></i> Reference Data
+            </button>
+        </div>
+
+        <!-- Question Timer Bar -->
+        <div class="timer-track">
+            <div id="q-timer-fill" class="timer-fill w-full"></div>
+        </div>
+
+        <!-- Main Content Area (Scrollable) -->
+        <div class="flex-1 overflow-y-auto p-6 md:p-10 relative">
+            
+            <!-- Reference Modal (Hidden by default) -->
+            <div id="reference-panel" class="hidden mb-6 bg-slate-50 p-4 rounded-lg border border-slate-200 text-sm">
+                <h4 class="font-bold border-b pb-2 mb-2">Meteorological Reference</h4>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <strong>Rainfall Classification:</strong>
+                        <ul class="list-disc pl-4 text-xs text-gray-600">
+                            <li>Drizzle: < 0.5 mm</li>
+                            <li>Light Rain: 0.1 - 10 mm</li>
+                            <li>Moderate: 10.1 - 30 mm</li>
+                            <li>Heavy: 30.1 - 90 mm</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <strong>Lapse Rate:</strong><br>
+                        Temp drops 6.5°C per 1 km altitude gain.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Question Card -->
+            <div class="max-w-3xl mx-auto">
+                <div class="flex justify-between items-start mb-4">
+                    <span id="q-bloom" class="px-2 py-1 bg-purple-100 text-purple-700 text-xs rounded border border-purple-200 uppercase font-bold">Remembering</span>
+                    <span id="q-timer-text" class="text-red-500 font-bold font-mono">45s</span>
+                </div>
+
+                <h2 id="q-text" class="text-2xl md:text-3xl font-bold text-gray-900 mb-6 leading-tight"></h2>
+                
+                <!-- Thai Support -->
+                <div id="q-thai" class="text-gray-500 italic mb-8 font-serif border-l-2 border-gray-300 pl-3"></div>
+
+                <!-- Input Area -->
+                <div id="input-area" class="space-y-3 mb-8">
+                    <!-- Dynamic Content -->
+                </div>
+
+                <!-- Guided Hint -->
+                <div class="mb-8">
+                    <button onclick="toggleHint()" class="text-amber-600 font-bold text-sm hover:text-amber-700 flex items-center gap-2">
+                        <i class="far fa-lightbulb"></i> Need a Hint?
+                    </button>
+                    <div id="hint-content" class="hint-box p-4 mt-2 rounded text-amber-900 text-lg"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer: Actions -->
+        <div class="p-4 bg-gray-50 border-t border-gray-200 text-right">
+            <button onclick="nextQuestion()" class="btn btn-primary px-8 py-3 rounded text-lg shadow">
+                Next <i class="fas fa-chevron-right ml-2"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- SCREEN 3: RESULTS -->
+    <div id="screen-results" class="glass-panel hidden p-8 md:p-12 overflow-y-auto max-h-[95vh]">
+        <div class="text-center mb-8 border-b pb-6">
+            <i class="fas fa-award text-6xl text-yellow-500 mb-4"></i>
+            <h1 class="text-4xl font-bold text-blue-900">Assessment Report</h1>
+            <div class="flex justify-center gap-6 mt-4 text-gray-600">
+                <span id="res-name">Student: -</span>
+                <span id="res-id">ID: -</span>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
+            <!-- Score Card -->
+            <div class="bg-white p-6 rounded-xl border border-gray-200 text-center shadow-sm">
+                <h3 class="text-gray-500 uppercase text-sm font-bold">Final Score</h3>
+                <div id="final-score" class="text-6xl font-bold text-blue-600 my-2">0/35</div>
+                <div id="final-percent" class="text-xl text-gray-400">0%</div>
+            </div>
+
+            <!-- Radar Chart -->
+            <div class="md:col-span-2 bg-white p-4 rounded-xl border border-gray-200 shadow-sm flex justify-center items-center">
+                <canvas id="bloomChart" style="max-height: 250px;"></canvas>
+            </div>
+        </div>
+
+        <!-- Qualitative Feedback -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+            <div class="bg-green-50 p-5 rounded-lg border border-green-200">
+                <h4 class="text-green-800 font-bold mb-2"><i class="fas fa-check-circle mr-2"></i>Strengths</h4>
+                <p id="txt-strength" class="text-sm text-green-900">Analysis pending...</p>
+            </div>
+            <div class="bg-red-50 p-5 rounded-lg border border-red-200">
+                <h4 class="text-red-800 font-bold mb-2"><i class="fas fa-exclamation-circle mr-2"></i>Areas for Improvement</h4>
+                <p id="txt-weakness" class="text-sm text-red-900">Analysis pending...</p>
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="text-center no-print">
+            <button onclick="exportToWord()" class="btn btn-primary px-6 py-3 rounded shadow-lg mx-2">
+                <i class="fas fa-file-word mr-2"></i> Download Report (.doc)
+            </button>
+            <button onclick="location.reload()" class="btn bg-gray-200 text-gray-700 px-6 py-3 rounded shadow mx-2 hover:bg-gray-300">
+                Retake Exam
+            </button>
+        </div>
+        
+        <!-- Hidden Table for Export -->
+        <div id="export-content" class="hidden">
+            <!-- Populated via JS -->
+        </div>
+    </div>
+
+    <!-- APP LOGIC -->
+    <script>
+        // --- DATASET: 35 Questions ---
+        // Times calibrated: Easy=45s, Medium=60s, Hard=75s
+        const questions = [
+            // PART A: MCQs (25)
+            { type: 'mcq', bloom: 'Remembering', time: 45, text: "At what altitude range do cirrus clouds typically form?", thai: "เมฆเซอรัส (mêuk sēe-rát) = high ice clouds", options: ["0–2 km", "2–6 km", "6–12 km", "12–20 km"], ans: "6–12 km", hint: "High clouds = high altitude. Which cloud type looks wispy and feathery high in the sky?" },
+            { type: 'mcq', bloom: 'Remembering', time: 45, text: "What is the minimum droplet size to be classified as 'rain' (not drizzle)?", thai: "ฝนปรอยๆ (fŏn prɔ̂ɔi prɔ̂ɔi) = drizzle (<0.5 mm)", options: ["0.1 mm", "0.5 mm", "1.0 mm", "2.0 mm"], ans: "0.5 mm", hint: "Drizzle feels like mist. Raindrops feel heavier and larger on your skin." },
+            { type: 'mcq', bloom: 'Remembering', time: 45, text: "Which atmospheric layer contains the ozone layer?", thai: "ชั้นสตราโตสเฟียร์ (chân sà-dtraa-tó sâ-pʰîaa)", options: ["Troposphere", "Stratosphere", "Mesosphere", "Thermosphere"], ans: "Stratosphere", hint: "Airplanes fly here for smooth rides—no weather disturbances!" },
+            { type: 'mcq', bloom: 'Remembering', time: 45, text: "What does 'nimbo' mean in cloud names like nimbostratus?", thai: "เมฆนิมโบสตราตัส (mêuk ním-bō sà-dtràt)", options: ["High", "Layered", "Rain-producing", "Puffy"], ans: "Rain-producing", hint: "Think of the word 'nimbus' in thunderstorm clouds—what do they bring?" },
+            { type: 'mcq', bloom: 'Remembering', time: 45, text: "What instrument measures wind speed?", thai: "เครื่องวัดความเร็วลม (krêuang wát khwaam rêut lom)", options: ["Barometer", "Hygrometer", "Anemometer", "Wind vane"], ans: "Anemometer", hint: "This tool has spinning cups that rotate faster when wind blows harder." },
+            
+            { type: 'mcq', bloom: 'Understanding', time: 60, text: "Why do cirrus clouds appear white and wispy?", thai: "ผลึกน้ำแข็ง (pʰǒnùk náam k̀hɛ̌ɛng) = ice crystals", options: ["They contain large water droplets", "They are made of ice crystals that scatter sunlight", "They form near pollution sources", "They reflect city lights"], ans: "They are made of ice crystals that scatter sunlight", hint: "Ice crystals are tiny and reflective. How would they interact with sunlight?" },
+            { type: 'mcq', bloom: 'Understanding', time: 60, text: "If relative humidity is 100%, what does this mean?", thai: "ความชื้นสัมพัทธ์ 100% (khwaam chûen sǎm pʰâat)", options: ["Air contains no water vapor", "Air holds maximum possible water vapor", "Temperature is exactly 0°C", "Rain will fall immediately"], ans: "Air holds maximum possible water vapor", hint: "Relative = comparison to capacity. 100% means 'full' like a saturated sponge." },
+            { type: 'mcq', bloom: 'Understanding', time: 60, text: "Why does temperature decrease with altitude in the troposphere?", thai: "ความดันอากาศลดลง (khwaam dtan aa-kaat lót lâng)", options: ["Less solar radiation", "Air pressure decreases, reducing molecular collisions", "Ozone layer absorbs heat", "Clouds block sunlight"], ans: "Air pressure decreases, reducing molecular collisions", hint: "Air expands as pressure drops. What happens to gas molecules when they spread out?" },
+            { type: 'mcq', bloom: 'Understanding', time: 60, text: "What causes wind to blow from high to low pressure?", thai: "ความดันสูง → ความดันต่ำ", options: ["Earth's rotation", "Air molecules moving to equalize pressure differences", "Temperature differences alone", "Cloud formation"], ans: "Air molecules moving to equalize pressure differences", hint: "Think of air like water—where does it flow when there's a difference in 'push'?" },
+            { type: 'mcq', bloom: 'Understanding', time: 60, text: "Why does rain often fall more heavily at night in Thailand?", thai: "ฝนตกกลางคืน (fŏn dtòk glaang keun)", options: ["Moonlight triggers condensation", "Land cools faster than sea → higher humidity", "Clouds form only after sunset", "Wind stops blowing"], ans: "Land cools faster than sea → higher humidity", hint: "Compare land vs. sea cooling rates. How does cooling affect air's moisture capacity?" },
+
+            { type: 'mcq', bloom: 'Applying', time: 60, text: "A 60 m³ classroom contains 180 g of water vapor. What is the absolute humidity?", thai: "ความชื้นสัมบูรณ์", options: ["2.0 g/m³", "3.0 g/m³", "4.0 g/m³", "5.0 g/m³"], ans: "3.0 g/m³", hint: "Absolute humidity = total vapor ÷ volume. Divide grams by cubic meters." },
+            { type: 'mcq', bloom: 'Applying', time: 60, text: "If air at 28°C can hold 250 g of vapor but contains only 100 g, what is the relative humidity?", thai: "ความชื้นสัมพัทธ์", options: ["25%", "40%", "60%", "80%"], ans: "40%", hint: "Relative humidity = (actual ÷ capacity) × 100." },
+            { type: 'mcq', bloom: 'Applying', time: 60, text: "You observe broken clouds covering 70% of the sky at 10 AM in Phitsanulok. What should you predict?", thai: "เมฆกระจาย 70%", options: ["Sunny afternoon", "Light drizzle", "Afternoon thunderstorms likely", "Hail"], ans: "Afternoon thunderstorms likely", hint: "Broken clouds (50–90%) in morning often precede afternoon convection storms in Thai monsoons." },
+            { type: 'mcq', bloom: 'Applying', time: 75, text: "Temperature at sea level is 30°C. What is approximate temperature at 2 km altitude?", thai: "อุณหภูมิลด 6.5°C ต่อ กม.", options: ["23.5°C", "17.0°C", "10.5°C", "4.0°C"], ans: "17.0°C", hint: "Temp drops 6.5°C per km. Multiply altitude (2) by 6.5, then subtract from 30." },
+            { type: 'mcq', bloom: 'Applying', time: 60, text: "A rain gauge collects 45 mm of rainfall. How is this classified?", thai: "ฝนตกหนัก", options: ["Light rain", "Moderate rain", "Heavy rain", "Very heavy rain"], ans: "Heavy rain", hint: "Heavy rain range is 30.1–90.0 mm." },
+            { type: 'mcq', bloom: 'Applying', time: 60, text: "Wind blows from the north toward your station. Where does the wind vane point?", thai: "ทิศทางลม", options: ["North", "South", "East", "West"], ans: "North", hint: "Wind vanes point TOWARD the direction wind comes FROM." },
+
+            { type: 'mcq', bloom: 'Analyzing', time: 75, text: "Which cloud transition indicates worsening weather?", thai: "เมฆหนาขึ้น = ฝนใกล้มา", options: ["Cirrus → Cirrostratus → Altostratus", "Stratus → Stratocumulus → Cumulus", "Altocumulus → Cirrocumulus → Cirrus", "Nimbostratus → Stratus → Clear"], ans: "Cirrus → Cirrostratus → Altostratus", hint: "Watch cloud progression from high → mid → low layers. Thickening cover signals fronts." },
+            { type: 'mcq', bloom: 'Analyzing', time: 75, text: "Compare absolute vs. relative humidity. Which statement is TRUE?", thai: "อุณหภูมิสูง → ความชื้นสัมพัทธ์ลด", options: ["Absolute humidity changes when temp changes", "Relative humidity changes when temp changes (vapor constant)", "Both measure vapor in g/m³", "Relative is independent of temp"], ans: "Relative humidity changes when temp changes (vapor constant)", hint: "Warmer air holds more vapor. If amount is same but capacity grows, what happens to percentage?" },
+            { type: 'mcq', bloom: 'Analyzing', time: 75, text: "Why can cumulus clouds produce thunderstorms but cirrus cannot?", thai: "เมฆคิวมูลัสพัฒนาเป็นพายุ", options: ["Cumulus form at lower altitudes with more moisture", "Cirrus prevent lightning", "Cumulus are always larger", "Cirrus form only in winter"], ans: "Cumulus form at lower altitudes with more moisture", hint: "Thunderstorms need strong updrafts and liquid water. Cumulus have vertical growth; Cirrus (ice) do not." },
+            { type: 'mcq', bloom: 'Analyzing', time: 60, text: "Which pair shows CAUSE → EFFECT?", thai: "อากาศร้อนลอยขึ้น → ความดันต่ำ", options: ["Low pressure → sinking air", "High humidity → rising temp", "Warm air rising → low pressure", "Cloud cover → increased solar radiation"], ans: "Warm air rising → low pressure", hint: "Warm air expands and rises. Fewer molecules at surface = lower pressure." },
+            { type: 'mcq', bloom: 'Analyzing', time: 75, text: "Sequence: 8 AM scattered cumulus → 2 PM dark nimbostratus. What process occurred?", thai: "การพาความร้อน (Convection)", options: ["Stratospheric intrusion", "Radiative cooling", "Convective development", "Advection fog"], ans: "Convective development", hint: "Morning sun heats ground → warm air rises → cumulus grow vertically into rain clouds." },
+
+            { type: 'mcq', bloom: 'Evaluating', time: 75, text: "A farmer sees a solar halo (cirrostratus) at 9 AM. What is the most scientifically justified action?", thai: "รุ้งรอบดวงอาทิตย์ = ฝนใกล้มา", options: ["Harvest all crops immediately", "Prepare irrigation for dry weather", "Expect light rain within 12–24 hours", "Cancel all activities"], ans: "Expect light rain within 12–24 hours", hint: "Halos indicate ice crystals from approaching warm fronts. It gives you about a day's warning." },
+            { type: 'mcq', bloom: 'Evaluating', time: 60, text: "Why do airplanes fly in the stratosphere?", thai: "การบินราบรื่น", options: ["To get closer to ozone", "Because air is stable with minimal weather", "To avoid all clouds", "Fuel burns better"], ans: "Because air is stable with minimal weather", hint: "Weather = turbulence. The stratosphere is above the weather." },
+            { type: 'mcq', bloom: 'Evaluating', time: 75, text: "Evaluate: 'High relative humidity always means rain is falling.'", thai: "นิวเคลียสการควบแน่น", options: ["True—100% guarantees rain", "False—needs condensation nuclei", "True—above 90% always rains", "False—no relationship"], ans: "False—needs condensation nuclei", hint: "You can have fog (saturated air) without rain falling. Droplets need to grow heavy." },
+            { type: 'mcq', bloom: 'Creating', time: 75, text: "Design a weather station for afternoon storms. Which 3 instruments are essential?", thai: "สถานีพยากรณ์อากาศ", options: ["Barometer, anemometer, rain gauge", "Hygrometer, thermometer, cloud chart", "Wind vane, thermometer, UV sensor", "Barometer, hygrometer, cloud log"], ans: "Hygrometer, thermometer, cloud chart", hint: "Storm ingredients: Humidity (hygrometer), Heat (thermometer), Vertical Growth (cloud chart)." },
+
+            // PART B: Open Ended (10)
+            { type: 'text', bloom: 'Remembering', time: 60, text: "What is the temperature decrease per kilometer of altitude gain in the troposphere? (Number + unit)", thai: "อัตราอุณหภูมิลดลง", ans: "6.5°C/km", hint: "This constant rate explains why mountains are cooler than valleys." },
+            { type: 'text', bloom: 'Remembering', time: 60, text: "What is the minimum diameter (in mm) for a water droplet to be classified as rain?", thai: "ขนาดเม็ดฝน", ans: "0.5", hint: "Smaller droplets create misty drizzle." },
+            { type: 'text', bloom: 'Remembering', time: 60, text: "Name the ONLY cloud type composed entirely of ice crystals.", thai: "เมฆน้ำแข็งล้วน", ans: "Cirrus", hint: "These high, wispy clouds look like feathers." },
+            { type: 'text', bloom: 'Applying', time: 60, text: "If air holds 120 g of vapor but capacity is 300 g, what is the relative humidity percentage?", thai: "คำนวณความชื้น", ans: "40", hint: "120 divided by 300, times 100." },
+            { type: 'text', bloom: 'Understanding', time: 60, text: "What Thai phrase means 'rain after noon'?", thai: "ฝนตก...", ans: "ฝนตกหลังบ่าย", hint: "ฝน = rain, บ่าย = afternoon." },
+            { type: 'text', bloom: 'Remembering', time: 60, text: "What instrument measures wind direction?", thai: "วัดทิศทางลม", ans: "Wind vane", hint: "It has an arrow that rotates." },
+            { type: 'text', bloom: 'Remembering', time: 60, text: "What atmospheric layer (0–12 km) contains ALL weather?", thai: "ชั้นบรรยากาศ", ans: "Troposphere", hint: "This layer touches Earth's surface." },
+            { type: 'text', bloom: 'Understanding', time: 60, text: "What process changes water vapor into liquid droplets to form clouds?", thai: "การเปลี่ยนสถานะ", ans: "Condensation", hint: "Gas becomes liquid when cooled." },
+            { type: 'text', bloom: 'Understanding', time: 60, text: "What pressure system (H or L) has sinking air and clear skies?", thai: "ความกดอากาศ", ans: "H", hint: "Sinking air warms up, preventing clouds." },
+            { type: 'text', bloom: 'Remembering', time: 60, text: "What ice precipitation forms when raindrops freeze repeatedly in updrafts?", thai: "ลูกเห็บ", ans: "Hail", hint: "Solid ice balls during thunderstorms." }
+        ];
+
+        // --- STATE MANAGEMENT ---
+        let currentQ = 0;
+        let globalTime = 1800; // 30 mins
+        let questionTime = 0;
+        let globalInterval, questionInterval;
+        let answers = []; // Stores user answers
+        
+        // --- CORE FUNCTIONS ---
+
+        function startExam() {
+            const name = document.getElementById('studentName').value;
+            const id = document.getElementById('studentID').value;
+            if (!name || !id) { alert("Please enter your details."); return; }
+
+            document.getElementById('screen-start').classList.add('hidden');
+            document.getElementById('screen-exam').classList.remove('hidden');
+            document.getElementById('screen-exam').classList.add('flex'); // Enable flex layout
+
+            // Start Global Timer
+            globalInterval = setInterval(() => {
+                globalTime--;
+                const m = Math.floor(globalTime / 60).toString().padStart(2, '0');
+                const s = (globalTime % 60).toString().padStart(2, '0');
+                document.getElementById('global-timer').innerText = `${m}:${s}`;
+                if (globalTime <= 0) finishExam();
+            }, 1000);
+
+            loadQuestion(0);
+        }
+
+        function loadQuestion(index) {
+            currentQ = index;
+            const q = questions[index];
+            
+            // UI Updates
+            document.getElementById('q-current').innerText = index + 1;
+            document.getElementById('q-text').innerText = q.text;
+            document.getElementById('q-thai').innerText = q.thai;
+            document.getElementById('q-bloom').innerText = q.bloom;
+            document.getElementById('hint-content').style.display = 'none';
+
+            // Generate Input
+            const inputArea = document.getElementById('input-area');
+            inputArea.innerHTML = '';
+            
+            if (q.type === 'mcq') {
+                q.options.forEach(opt => {
+                    const btn = document.createElement('div');
+                    btn.className = "bg-white p-4 border border-gray-200 rounded cursor-pointer hover:bg-blue-50 transition-colors flex items-center gap-3 shadow-sm";
+                    btn.innerHTML = `<div class="w-5 h-5 rounded-full border-2 border-blue-400 flex items-center justify-center"><div class="w-2.5 h-2.5 bg-blue-600 rounded-full hidden"></div></div><span class="text-lg font-serif">${opt}</span>`;
+                    btn.onclick = () => selectOption(btn, opt);
+                    inputArea.appendChild(btn);
+                });
+            } else {
+                inputArea.innerHTML = `<input type="text" id="text-ans" class="academic-input text-xl border-2 border-blue-200" placeholder="Type your answer..." autocomplete="off">`;
+            }
+
+            // Start Question Timer
+            startQuestionTimer(q.time);
+        }
+
+        let selectedAns = null;
+        function selectOption(el, val) {
+            document.querySelectorAll('#input-area > div').forEach(d => {
+                d.classList.remove('bg-blue-100', 'border-blue-500');
+                d.querySelector('.bg-blue-600').classList.add('hidden');
+            });
+            el.classList.add('bg-blue-100', 'border-blue-500');
+            el.querySelector('.bg-blue-600').classList.remove('hidden');
+            selectedAns = val;
+        }
+
+        function startQuestionTimer(seconds) {
+            clearInterval(questionInterval);
+            questionTime = seconds;
+            const total = seconds;
+            const bar = document.getElementById('q-timer-fill');
+            const text = document.getElementById('q-timer-text');
+            
+            bar.style.width = '100%';
+            bar.classList.remove('timer-critical');
+
+            questionInterval = setInterval(() => {
+                questionTime--;
+                text.innerText = questionTime + 's';
+                
+                const pct = (questionTime / total) * 100;
+                bar.style.width = pct + '%';
+
+                if (questionTime < 10) bar.classList.add('timer-critical');
+
+                if (questionTime <= 0) {
+                    clearInterval(questionInterval);
+                    nextQuestion();
+                }
+            }, 1000);
+        }
+
+        function toggleHint() {
+            const box = document.getElementById('hint-content');
+            box.style.display = box.style.display === 'block' ? 'none' : 'block';
+            box.innerText = questions[currentQ].hint;
+        }
+
+        function toggleReference() {
+            const panel = document.getElementById('reference-panel');
+            panel.classList.toggle('hidden');
+        }
+
+        function nextQuestion() {
+            clearInterval(questionInterval);
+            
+            // Save Answer
+            let ans = "";
+            if (questions[currentQ].type === 'mcq') {
+                ans = selectedAns || "NO_ANSWER";
+            } else {
+                const inp = document.getElementById('text-ans');
+                ans = inp ? inp.value.trim() : "NO_ANSWER";
+            }
+            answers.push(ans);
+            selectedAns = null; // Reset
+
+            // Navigate
+            if (currentQ < questions.length - 1) {
+                loadQuestion(currentQ + 1);
+            } else {
+                finishExam();
+            }
+        }
+
+        function finishExam() {
+            clearInterval(globalInterval);
+            clearInterval(questionInterval);
+            
+            document.getElementById('screen-exam').classList.add('hidden');
+            document.getElementById('screen-results').classList.remove('hidden');
+            
+            calculateResults();
+        }
+
+        // --- GRADING & REPORTING ---
+        function calculateResults() {
+            let correctCount = 0;
+            const bloomStats = { Remembering:0, Understanding:0, Applying:0, Analyzing:0, Evaluating:0, Creating:0 };
+            const bloomTotals = { Remembering:0, Understanding:0, Applying:0, Analyzing:0, Evaluating:0, Creating:0 };
+            
+            // Build Table for Export
+            let tableHTML = `<table class="data-table"><thead><tr><th>Q</th><th>Level</th><th>Correct Ans</th><th>Your Ans</th><th>Result</th></tr></thead><tbody>`;
+
+            questions.forEach((q, i) => {
+                let isCorrect = false;
+                const userAns = answers[i] || "Skipped";
+
+                // Loose Checking logic
+                if (q.type === 'mcq') {
+                    isCorrect = userAns === q.ans;
+                } else {
+                    // Normalize text: lowercase, remove non-alphanumeric (except . and /)
+                    const cleanUser = userAns.toLowerCase().replace(/[^a-z0-9./]/g, '');
+                    const cleanKey = q.ans.toLowerCase().replace(/[^a-z0-9./]/g, '');
+                    
+                    // Specific checks
+                    if (cleanKey.includes(cleanUser) && cleanUser.length > 2) isCorrect = true;
+                    if (cleanUser.includes(cleanKey)) isCorrect = true;
+                }
+
+                if (isCorrect) {
+                    correctCount++;
+                    bloomStats[q.bloom]++;
+                }
+                bloomTotals[q.bloom]++;
+
+                tableHTML += `<tr>
+                    <td>${i+1}</td>
+                    <td>${q.bloom}</td>
+                    <td>${q.ans}</td>
+                    <td>${userAns}</td>
+                    <td style="color:${isCorrect?'green':'red'}">${isCorrect?'Correct':'Incorrect'}</td>
+                </tr>`;
+            });
+
+            tableHTML += `</tbody></table>`;
+            document.getElementById('export-content').innerHTML = tableHTML;
+
+            // Update UI
+            document.getElementById('res-name').innerText = "Name: " + document.getElementById('studentName').value;
+            document.getElementById('res-id').innerText = "ID: " + document.getElementById('studentID').value;
+            document.getElementById('final-score').innerText = `${correctCount}/35`;
+            document.getElementById('final-percent').innerText = Math.round((correctCount/35)*100) + "%";
+
+            // Chart Data
+            const labels = Object.keys(bloomStats);
+            const data = labels.map(k => bloomTotals[k] > 0 ? (bloomStats[k]/bloomTotals[k])*100 : 0);
+            
+            new Chart(document.getElementById('bloomChart'), {
+                type: 'radar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: '% Proficiency',
+                        data: data,
+                        backgroundColor: 'rgba(59, 130, 246, 0.2)',
+                        borderColor: '#2563eb',
+                        pointBackgroundColor: '#2563eb'
+                    }]
+                },
+                options: {
+                    scales: { r: { min: 0, max: 100, ticks: { display: false } } }
+                }
+            });
+
+            // Feedback Logic
+            const strengths = labels.filter((k, i) => data[i] >= 70);
+            const weak = labels.filter((k, i) => data[i] < 50 && bloomTotals[k] > 0);
+            
+            document.getElementById('txt-strength').innerText = strengths.length > 0 
+                ? `Excellent command of: ${strengths.join(', ')}.` 
+                : "Keep studying to build mastery.";
+                
+            document.getElementById('txt-weakness').innerText = weak.length > 0 
+                ? `Focus review on: ${weak.join(', ')}.` 
+                : "Great all-around performance.";
+        }
+
+        // --- WORD EXPORT ---
+        function exportToWord() {
+            const name = document.getElementById('studentName').value;
+            const content = document.getElementById('export-content').innerHTML;
+            const score = document.getElementById('final-score').innerText;
+            const strengths = document.getElementById('txt-strength').innerText;
+            
+            const header = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+            <head><meta charset='utf-8'><title>Report</title>
+            <style>body{font-family:'Times New Roman';} table{border-collapse:collapse;width:100%;} td,th{border:1px solid #000;padding:8px;}</style>
+            </head><body>
+            <h1>Weather Science Assessment Report</h1>
+            <p><strong>Student:</strong> ${name}</p>
+            <p><strong>Score:</strong> ${score}</p>
+            <h3>Performance Analysis</h3>
+            <p><strong>Strengths:</strong> ${strengths}</p>
+            <h3>Detailed Question Log</h3>
+            ${content}
+            </body></html>`;
+
+            const blob = new Blob(['\ufeff', header], { type: 'application/msword' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `Weather_Report_${name.replace(/\s/g,'_')}.doc`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+    </script>
+</body>
+</html>
